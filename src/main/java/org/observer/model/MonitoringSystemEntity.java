@@ -9,7 +9,6 @@ import java.util.Set;
 
 @Setter
 @Getter
-@ToString
 @Entity
 @Table(name = "monitoring_system")
 public class MonitoringSystemEntity {
@@ -29,5 +28,11 @@ public class MonitoringSystemEntity {
     @OneToMany(cascade = {CascadeType.REMOVE}, fetch = FetchType.LAZY, mappedBy = "monitoringSystemEntity")
     private Set<ScopeEntity> scopeEntitySet;
 
-
+    @Override
+    public String toString() {
+        return "MonitoringSystemEntity{" +
+                "number=" + id +
+                ", faultType=" + faultType +
+                '}';
+    }
 }

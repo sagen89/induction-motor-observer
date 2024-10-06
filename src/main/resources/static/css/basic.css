@@ -1,0 +1,111 @@
+html {
+    font-family: sans-serif;
+}
+
+header, body {
+    margin: 0;
+}
+
+header {
+    background: #add8e6;
+    height: 100px;
+    padding: 0px 10px;
+    text-align: center;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    flex-flow: row nowrap;
+}
+
+
+h1 {
+    color: white;
+}
+
+caption {
+    text-align: center;
+    font-weight: bold;
+    font-size: 15px;
+    padding: 10px 10px 10px;
+}
+
+.errorMessage {
+    text-align: center;
+    color: #E32636;
+    font-size: large;
+    flex: 50px;
+    align-self: center;
+}
+
+section {
+    display: flex;
+    flex-flow: row wrap;
+}
+
+article {
+    display: flex;
+    flex-flow: column;
+    align-self: flex-start;
+    padding: 10px;
+    margin: 10px;
+}
+
+input, select {
+    flex: 1;
+    margin: 5px;
+}
+
+form{
+    flex: 1 20px;
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: space-between;
+}
+
+
+.error {
+    background: #DC143C;
+    color: #fff;
+    border-radius: 6px;
+    padding: 0.2em;
+}
+
+th, td {
+    border-bottom: 1px solid #ddd;
+    padding: 0% 10px 0%;
+}
+
+.cssHeaderRow, .cssTableRow, .cssOddTableRow {
+        background-color: #sans-serif;
+    }
+
+.cssSelectedTableRow {
+    font-size: 20px;
+    font-weight: bold;
+}
+.cssHoverTableRow {
+    background: #ccc;
+}
+.cssHeaderCell {
+    text-align: center;
+    font-size: 14px;
+    padding: 0px 5px !important;
+    color: #000000;
+    border: 0 !important;
+}
+
+.cssTableCell {
+    text-align: center;
+    font-size: 14px;
+    padding: 0px 5px !important;
+    color: #000000;
+    border: 0 !important;
+    border-left: 1px solid #ddd !important;
+    border-top: 1px solid #ddd !important;
+}
+.cssRowNumberCell {
+    font-weight: bold !important;
+    text-align: center;
+    border: 0 !important;
+    border-top: 1px solid #ddd !important;
+}

@@ -28,3 +28,8 @@ target/
 build/
 !**/src/main/**/build/
 !**/src/test/**/build/
+/src/main/java/org/observer/Serial.java
+/src/main/java/org/observer/CommandLineRunnerImpl.java
+/src/main/java/org/observer/exampleFFT.java
+/src/main/java/org/observer/exampleInterpolation.java
+/src/main/java/org/observer/exampleWriteCSV.java

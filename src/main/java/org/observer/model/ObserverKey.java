@@ -8,7 +8,6 @@ import java.util.Objects;
 
 @Getter
 @Embeddable
-
 public class ObserverKey implements Serializable {
 
     @ManyToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)

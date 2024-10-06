@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>observer</title>
+    <link rel="stylesheet" href="/css/basic.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+    <style>
+
+        article:nth-of-type(1) {
+            flex: 2 700px;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0px;
+            margin: 0px;
+        }
+
+        article:nth-of-type(2) {
+            flex: 1 50px;
+        }
+
+        article:nth-of-type(2) div:nth-child(1),
+        article:nth-of-type(2) div:nth-child(2) {
+            flex: 10px;
+            display: flex;
+            flex-flow: row wrap;
+        }
+
+    </style>
+</head>
+<body>
+<header>
+    <div>
+<!--        <a href="/index.html">-->
+<!--            <img src="/img/observer.png" width="40" height="40px" />-->
+<!--        </a>-->
+    </div>
+    <div>
+        <h1>Scanning</h1>
+    </div>
+    <div></div>
+</header>
+
+<section>
+    <article>
+        <div id="curve_chart" th:if="${response.isScanning()}" style="width: 100%; height: 400px; align-self: center;"></div>
+    </article>
+
+    <article>
+        <div >
+            <form method="post" th:action="@{/scanning/startScanning}" th:object="${scanTime}">
+                <div class="error" th:if="${#fields.hasErrors('*{scanTime}')}" th:errors="*{scanTime}"></div>
+                <input type="text"  placeholder="scan time, ms" th:field="*{scanTime}">
+                <input type="submit" value="start">
+            </form>
+        </div>
+        <div>
+            <form  method="post" th:action="@{/scanning/writeToCSVFile}" th:object="${csvFile}">
+                <div class="error" th:if="${#fields.hasErrors('*{directory}')}" th:errors="*{directory}"></div>
+                <input class="block" type="text" placeholder="directory" th:field="*{directory}">
+                <div class="error" th:if="${#fields.hasErrors('*{name}')}" th:errors="*{name}"></div>
+                <input class="block" type="text" placeholder="name" th:field="*{name}">
+                <input class="block" type="submit" value="write to CSV file">
+            </form>
+        </div>
+        <div class="errorMessage" th:if="${response.getFileExists() == -1}">
+            <p>line charts was not written to the file</p>
+        </div>
+    </article>
+
+</section>
+
+<script  th:inline="javascript" th:object="${response}" async>
+    google.charts.load('current', {'packages':['corechart']});
+    google.charts.setOnLoadCallback(drawChart);
+
+    function drawChart() {
+        var data = google.visualization.arrayToDataTable([[*{getGoogleLineChartsData()}]]);
+
+        var options = {
+            explorer: { actions: ['dragToZoom', 'rightClickToReset'], keepInBounds: true, maxZoomIn: .05},
+            curveType: 'none',
+            hAxis: {title: [[*{getGoogleLineChartsData()[0][0]}]]},
+            legend: { position: 'bottom' }
+        };
+
+        var chart = new google.visualization.LineChart(document.getElementById('curve_chart'));
+
+        chart.draw(data, options);
+    }
+
+    var blockClass = document.getElementsByClassName("block");
+    var block = /*[[*{!isScanning()}]]*/;
+    for (var i = 0; i < blockClass.length; i++) {
+        blockClass[i].disabled = block;
+    }
+
+</script>
+
+</body>
+</html>

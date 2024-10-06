@@ -5,9 +5,10 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
+import java.util.Objects;
+
 @Setter
 @Getter
-@ToString
 @Entity
 @Table(name = "record")
 public class RecordEntity {
@@ -16,9 +17,12 @@ public class RecordEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
+    private long sequenceNumber;
+
+    private int period;
+
     private int value;
 
-    private int timeSpan;
 
     @ManyToOne
     @JoinColumn(name = "sensor_id")
@@ -32,4 +36,14 @@ public class RecordEntity {
     @JoinColumn(name = "measurement_id")
     private MeasurementEntity measurementEntity;
 
+    @Override
+    public String toString() {
+        return "RecordEntity{" +
+                "number=" + id +
+                ", sequenceNumber=" + sequenceNumber +
+                ", period=" + period +
+                ", value=" + value +
+                ", sensorEntity=" + Objects.requireNonNullElse(sensorEntity.getId(), " ") +
+                '}';
+    }
 }

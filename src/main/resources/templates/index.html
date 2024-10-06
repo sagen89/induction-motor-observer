@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>observer</title>
+    <link rel="stylesheet" href="/css/basic.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+    <style>
+        article:nth-of-type(1) {
+            flex: 3 200px;
+        }
+
+        article:nth-of-type(2) {
+            flex: 1 100px;
+        }
+
+      article:nth-of-type(1) div:nth-child(1) {
+        flex: 1 25px;
+        display: flex;
+        flex-flow: row wrap;
+      }
+
+      article:nth-of-type(2) div:nth-child(2),
+      article:nth-of-type(2) div:nth-child(3){
+        flex: 1 10x;
+        flex-flow: row wrap;
+        display: flex;
+      }
+
+    </style>
+</head>
+<body>
+<header>
+    <div>
+<!--        <a href="/unit/data.html">-->
+<!--            <img src="/img/magnet.png" width="40px" height="40px"/>-->
+<!--        </a>-->
+    </div>
+    <div>
+<!--        <h1>Detection and identification of motor faults</h1>-->
+        <h1>Detection of motor faults</h1>
+    </div>
+    <div>
+<!--        <a href="/sensor/data.html">-->
+<!--            <img src="/img/sensor.png" width="40px" height="40px"/>-->
+<!--        </a>-->
+    </div>
+</header>
+
+<section>
+    <article>
+        <div>
+            <form method="post" th:action="${response.getPortIsOpen() == 1}? @{/reception/closeSerialPort} : @{/reception/openSerialPort}" th:object="${systemPort}">
+                <select th:field="*{name}">
+                    <option value="0"> port name </option>
+                    </option>
+                    <option th:each="name : ${response.getNamesPort()}"
+                            th:value="${name}"
+                            th:text="${name}">
+                    </option>
+                </select>
+                <input type="text" placeholder="data rate (1000000 bps)" th:field="*{baudRate}">
+                <input type="text" placeholder="data bits (8)" th:field="*{dataBits}">
+                <input type="text" placeholder="stop bits (1)" th:field="*{stopBits}">
+                <input type="text" placeholder="parity (0)" th:field="*{parity}">
+                <input type="submit" th:value="${response.getPortIsOpen() == 1}? 'close connect' : 'connect'">
+            </form>
+        </div>
+        <div class="errorMessage" th:if="${response.isSerialPortIsInvalid()}">
+            <p>arduino is not connected to selected Com-port</p>
+        </div>
+        <div id="tableOfDiagnosableElectricalMachines_div" style="padding: 20px 0px 0px;"></div>
+    </article>
+
+    <article>
+        <div>
+            <form method="post" th:action="@{/reception/blink}" >
+                <input class="block" type="submit" value="blink">
+            </form>
+        </div>
+        <div>
+            <form method="post" th:action="@{/reception/scanning}" th:object="${numberOfEntityInTable}">
+                <div class="error" th:if="${#fields.hasErrors('*{number}')}" th:errors="*{number}"></div>
+                <input class="block" type="text"  placeholder="№" th:field="*{number}">
+                <input class="block" type="submit" value="scanning">
+            </form>
+        </div>
+        <div>
+            <form method="post" th:action="@{/reception/detection}" th:object="${numberOfEntityInTable}">
+                <div class="error" th:if="${#fields.hasErrors('*{number}')}" th:errors="*{number}"></div>
+                <input class="block" type="text"  placeholder="№" th:field="*{number}">
+                <input class="block" type="submit" value="detection">
+            </form>
+        </div>
+    </article>
+</section>
+
+<script  th:inline="javascript" th:object="${response}" async>
+
+    google.charts.load('current', {'packages':['table']});
+    google.charts.setOnLoadCallback(drawTable);
+
+      function drawTable() {
+        var data = google.visualization.arrayToDataTable([[*{getTableOfDiagnosableElectricalMachinesTable()}]]);
+
+        var cssClassNames = {
+                'headerRow': 'cssHeaderRow',
+                'tableRow': 'cssTableRow',
+                'oddTableRow': 'cssOddTableRow',
+                'selectedTableRow': 'cssSelectedTableRow',
+                'hoverTableRow': 'cssHoverTableRow',
+                'headerCell': 'cssHeaderCell',
+                'tableCell': 'cssTableCell',
+                'rowNumberCell': 'cssRowNumberCell'
+        };
+
+        var varHeight =  /*[[*{(14+10) * (1 + getTableOfDiagnosableElectricalMachinesTable().length)} > 200 ? '200px' : '100%']]*/;
+
+        var options = {
+            allowHtml: 'true',
+            cssClassNames: cssClassNames,
+            width: '100%',
+            height: varHeight,
+            showRowNumber: true,
+            frozenColumns: '0'
+        };
+
+            var table = new google.visualization.Table(document.getElementById('tableOfDiagnosableElectricalMachines_div'));
+
+            table.draw(data, options);
+      };
+
+    var blockClass = document.getElementsByClassName("block");
+    var block = /*[[*{(getPortIsOpen() != 1)}]]*/;
+    for (var i = 0; i < blockClass.length; i++) {
+        blockClass[i].disabled = block;
+    }
+</script>
+
+</body>
+</html>

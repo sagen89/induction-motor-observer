@@ -16,11 +16,16 @@ spring:
     hibernate:
       ddl-auto: create-drop
     show-sql: false
-serial-port-settings:
+communicator-settings:
   port:
     name: tty.usbserial-A5069RR4
-    baudRate: 9600
+    baudRate: 1000000
     dataBits: 8
     stopBits: 1
     parity: 0
+    readTimeout: 10000
+    writeTimeout: 0
+csv-writer-settings:
+  csvFile:
+    directory: /Users/cloudshepherd/Desktop/scan/
 
