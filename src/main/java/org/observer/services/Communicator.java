@@ -20,7 +20,6 @@ import org.springframework.stereotype.Component;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -32,7 +31,7 @@ import java.util.stream.Collectors;
 public class Communicator {
 
 
-    public final static int SAMPLING_PERIOD_PER_SENSOR = 100; // micro s
+    public final static int SAMPLING_PERIOD_PER_SENSOR = 65; // micro s
 
     public final static String DELIMITER =" ";
 
@@ -170,7 +169,7 @@ public class Communicator {
 
         int amountOfSensors = observersSortedByArduinoPins.size();
         int amountOfBytesOfRecords = observersSortedByArduinoPins.stream()
-                .mapToInt(entity -> (entity.getId().getSensorEntity().getSignalType().getValueInBytes() + Short.BYTES))
+                .mapToInt(entity -> (entity.getId().getSensorEntity().getSignalType().getValueInBytes() + Byte.BYTES))
                 .sum() * amountOfRecordsPerSensor;
 
         byte[] readBuffer= getDataFromArduino(amountOfBytesOfRecords, port.getReadTimeout());
@@ -205,7 +204,7 @@ public class Communicator {
     private RecordEntity createRecordEntity(ByteBuffer bf, int sequenceNumber, SensorEntity sensor) {
         RecordEntity recordEntity = new RecordEntity();
         recordEntity.setSequenceNumber(sequenceNumber);
-        recordEntity.setPeriod((bf.getShort() & 0xFFFF));
+        recordEntity.setPeriod((bf.get() & 0xFF));
         recordEntity.setValue((bf.getShort() & 0xFFFF));
         recordEntity.setSensorEntity(sensor);
         return recordEntity;

@@ -152,8 +152,8 @@ public class RecordsHandler {
     private Object[] fillHeaderOfInterpolatedLineCharts(Object[] header) {
         for (int j = 0; j < (header.length); j++){
             if (j < amountOfColumnsInGoogleLineCharts) {
-                header[j] = (j == 0)? "time, ms": observers
-                        .get(j-1).getMeasuringVariableType().getDisplayValue().concat(" (interpolated)");
+                header[j] = (j == 0)? "time,_ms": observers
+                        .get(j-1).getMeasuringVariableType().getDisplayValue().concat("_(interpolated)");
             } else {
                 header[j] = observers.get(j-amountOfColumnsInGoogleLineCharts)
                         .getMeasuringVariableType().getDisplayValue();

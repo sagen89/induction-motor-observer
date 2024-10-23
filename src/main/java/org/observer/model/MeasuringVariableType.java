@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 @Getter
 public enum MeasuringVariableType {
 
+    VOLTAGE_REFERENCE("voltage reference"),
     I_A("ia"),
     I_B("ib"),
     I_C("ic");

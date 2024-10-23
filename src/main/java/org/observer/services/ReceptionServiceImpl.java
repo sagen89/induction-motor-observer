@@ -138,7 +138,7 @@ public class ReceptionServiceImpl implements ReceptionService {
                     ).map(MeasuringVariableType::getDisplayValue)
                     .collect(Collectors.joining(", "));
         }
-
+        session.close();
         return table;
     }
 
