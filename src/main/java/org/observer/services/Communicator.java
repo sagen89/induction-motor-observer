@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 public class Communicator {
 
 
-    public final static int SAMPLING_PERIOD_PER_SENSOR = 65; // micro s
+    public final static double SAMPLING_PERIOD_PER_SENSOR = 67.5; // micro s
 
     public final static String DELIMITER =" ";
 
@@ -183,9 +183,9 @@ public class Communicator {
             }
         }
 
-        logger.info(historyMarker, " Data from arduino has been converted into records:");
-        Arrays.stream(recordEntities)
-                .forEach(records -> logger.info(historyMarker, "\t{}", Arrays.toString(records)));
+        logger.info(historyMarker, " Data from arduino has been converted into records");
+//        Arrays.stream(recordEntities)
+//                .forEach(records -> logger.info(historyMarker, "\t{}", Arrays.toString(records)));
 
         return recordEntities;
     }

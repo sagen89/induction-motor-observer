@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>observer</title>
+    <link rel="stylesheet" href="/css/basic.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+    <style>
+
+        article:nth-of-type(1) {
+            flex: 1 0.7 240px;
+        }
+
+        article:nth-of-type(2) {
+            flex: 0.7 1 160px;
+        }
+
+        article:nth-of-type(1) div:nth-child(1),
+        article:nth-of-type(1) div:nth-child(2),
+        article:nth-of-type(1) div:nth-child(3),
+        article:nth-of-type(1) div:nth-child(4),
+        article:nth-of-type(2) div:nth-child(1),
+        article:nth-of-type(2) div:nth-child(2) {
+            display: flex;
+            justify-content: center;
+        }
+
+        .columnHeader {
+            background-color: rgba(204, 229, 237, 0.3);
+            border-radius: 10px 100px / 120px;
+            margin: 0px 10px 10px;
+        }
+
+        .sizeChart {
+            flex: 1 auto;
+            width: 100%;
+            height: 250px;
+        }
+
+        .button {
+            flex: 1 auto;
+            border: none;
+            border-radius: 4px; font-size: 16px;
+            color: white;
+            margin: 5px;
+        }
+
+        .answer p {
+            text-align:center;
+            font-weight: bold;
+        }
+
+        .answer p:after,.answer p:before {
+            content: " ";
+            display: block;
+            border-bottom: 6px solid rgba(204, 229, 237, 0.3);
+            border-radius: 100px 10px / 120px;
+            margin: 5px 15% 5px 15%;
+        }
+
+
+    </style>
+</head>
+<body>
+<!--<header>-->
+<!--    <div>-->
+<!--&lt;!&ndash;        <a href="/index.html">&ndash;&gt;-->
+<!--&lt;!&ndash;            <img src="/img/observer.png" width="40" height="40px" />&ndash;&gt;-->
+<!--&lt;!&ndash;        </a>&ndash;&gt;-->
+<!--    </div>-->
+<!--    <div>-->
+<!--        <h1>Detection</h1>-->
+<!--    </div>-->
+<!--    <div></div>-->
+<!--</header>-->
+
+<section>
+    <article>
+        <div class="columnHeader"><p>Измеренные сигналы</p></div>
+        <div class="sizeChart" id="curve_chart_measurement" th:if="${response.getGoogleLineChartsData().length > 1}"></div>
+        <div class="columnHeader"><p>Нормализованные сигналы (f=<p th:text="${#numbers.formatDecimal(response.getFrequency(), 0, 'COMMA', 1, 'POINT')}"></p><p>Гц)</p></p></div>
+<!--        <div class="columnHeader"><p>Нормализованные сигналы (f=<p th:text="${#numbers.formatInteger(response.getFrequency(), 0,'COMMA')}"></p><p>Гц)</p></p></div>-->
+        <div class="sizeChart" id="curve_chart_norm" th:if="${response.getGoogleLineChartsNormData().length > 1}"></div>
+    </article>
+
+    <article>
+        <div class="columnHeader" style="border-radius: 100px 10px / 120px;"><p>Результаты</p></div>
+        <div class="sizeChart" id="donut_chart" style="height: 330px;"></div>
+        <p style="text-align: center;">Величина межвиткового КЗ:</p>
+        <div style="flex: 1 30px; display: flex; flex-flow: row wrap; align-self: space-around; margin: -10px 15% 0px 15%;">
+            <button class="button" style="background: green;">Нет КЗ</button>
+            <button class="button" style="background: #FFD700;">менее 5% витков</button>
+            <button class="button" style="background: red;">менее 10% витков</button>
+            <button class="button" style="background: #8B0000;">менее 15% витков</button>
+        </div>
+        <div class="answer" th:object="${response}">
+            <p th:text="*{answer}" style="text-align: center;"></p>
+        </div>
+    </article>
+</section>
+
+<script  th:inline="javascript" th:object="${response}" async>
+    google.charts.load('current', {'packages':['corechart']});
+    google.charts.setOnLoadCallback(drawCurve);
+    google.charts.setOnLoadCallback(drawDonut);
+
+    function drawCurve() {
+
+        var curveType = 'none';
+        var chartArea =  {left:50,top:10,width:'80%',height:'80%'};
+        var explorer =  { actions: ['dragToZoom', 'rightClickToReset'], keepInBounds: true, maxZoomIn: .05};
+        var curveType =  'none';
+        var hAxis =  {title: 'time, ms', titleTextStyle: {fontSize: 14}};
+        var legend = {position: 'in', textStyle: {fontSize: 14}};
+
+
+        var chartCurveMeasurement = new google.visualization.LineChart(document.getElementById('curve_chart_measurement'));
+        var optionsCurveMeasurement = {
+            curveType: curveType,
+            chartArea: chartArea,
+            explorer: explorer,
+            curveType: curveType,
+            hAxis: hAxis,
+            legend: legend,
+            vAxis: {title: 'voltage, V', titleTextStyle: {fontSize: 14}, minValue: 0, ticks: [0, 1, 2, 3, 4, 5, 6]}
+        }
+        chartCurveMeasurement.draw(google.visualization.arrayToDataTable([[*{getGoogleLineChartsData()}]]), optionsCurveMeasurement);
+
+
+        var chartCurveNorm = new google.visualization.LineChart(document.getElementById('curve_chart_norm'));
+        var optionsCurveNorm = {
+            curveType: curveType,
+            chartArea: chartArea,
+            explorer: explorer,
+            curveType: curveType,
+            hAxis: hAxis,
+            legend: legend,
+            vAxis: {title: 'current, p.u', titleTextStyle: {fontSize: 14}, ticks: [-1.5, -1.0, -0.5, 0, 0.5, 1.0, 1.5]},
+        }
+        chartCurveNorm.draw(google.visualization.arrayToDataTable([[*{getGoogleLineChartsNormData()}]]), optionsCurveNorm);
+
+    }
+
+      function drawDonut() {
+        var options = {
+          chartArea: {left:20,top:00,width:'100%',height:'100%'},
+          legend: 'none',
+<!--          legend: {position: 'right', textStyle: {fontSize: 20}},-->
+          pieHole: 0.3,
+          pieSliceText: 'value',
+          pieSliceTextStyle: {fontSize: 16},
+          sliceVisibilityThreshold: 0,
+          reverseCategories: true,
+          tooltip: {text: 'value'},
+          slices: {3: {color: 'green'}, 2: {color: '#FFD700'}, 1: {color: 'red'}, 0: {color: '#8B0000'}}
+        };
+
+        var chart = new google.visualization.PieChart(document.getElementById('donut_chart'));
+        chart.draw(google.visualization.arrayToDataTable([[*{getGoogleDonutCharts()}]]), options);
+      }
+
+      setInterval(() => window.location.reload(), 30000);
+</script>
+
+</body>
+</html>

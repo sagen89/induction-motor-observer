@@ -19,7 +19,7 @@ public class MonitoringSystemEntity {
 
     @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(columnDefinition = "ENUM('STATOR_INTER_TURN_SHORT_CIRCUIT_FAULT') not null")
+    @Column(columnDefinition = "ENUM('STATOR_ITSC', 'STATOR_ITSC_0_DOT_2', 'STATOR_ITSC_0_DOT_15', 'STATOR_ITSC_0_DOT_1', 'STATOR_ITSC_0_DOT_05', 'FAULT_FREE') not null")
     private FaultType faultType;
 
     @OneToMany(cascade = {CascadeType.REMOVE}, fetch = FetchType.LAZY, mappedBy = "monitoringSystemEntity")

@@ -28,4 +28,12 @@ communicator-settings:
 csv-writer-settings:
   csvFile:
     directory: /Users/cloudshepherd/Desktop/scan/
-
+  csvFilesOfPredictiveAndTargetDataFrame:
+    directory: /Users/cloudshepherd/Desktop/predict/
+    fileNameOfPredictorDataFrame: X.csv
+    fileNameOfTargetDataframe: y.csv
+predictor-settings:
+  client:
+    timeout: 1000
+    responseTimeout: 60000
+  baseUrl: http://localhost:8081/api

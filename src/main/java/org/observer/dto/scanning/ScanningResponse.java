@@ -1,18 +1,11 @@
 package org.observer.dto.scanning;
 
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.Data;
 
-@Setter
-@Getter
-@ToString
+@Data
 public class ScanningResponse {
-
-    private boolean scanning;
 
     private int fileExists;
 
     private Object[][] googleLineChartsData;
-
 }

@@ -7,20 +7,21 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
 import org.apache.logging.log4j.MarkerManager;
+import org.observer.config.CSVFilesOfPredictiveAndTargetDataFrame;
 import org.observer.dto.scanning.CSVFile;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import java.io.IOException;
-import java.io.OutputStream;
-import java.io.PrintWriter;
+import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+import static java.nio.file.StandardOpenOption.*;
 
 @Component
 @Scope(value = "singleton")
@@ -37,25 +38,28 @@ public class CSVWriter {
     @Getter
     private CSVFile csvFile;
 
+    @Setter
+    private CSVFilesOfPredictiveAndTargetDataFrame csvFilesOfPredictiveAndTargetDataFrame;
+
     private OutputStream output;
 
 
-    public boolean interpolatedLineChartsToCSV(CSVFile csvFile, double[][] interpolatedLineCharts, Object[] header) {
+    public boolean interpolatedLineChartsToCSV(CSVFile csvFile, RecordsHandler.InterpolatedLineChartsWithHeader chart) {
 
-        Path path = null;
+        Path path;
         try {
             path = checkDirectoryAndName(csvFile);
 
             output = Files.newOutputStream(path);
 
             try (PrintWriter pw = new PrintWriter(output)) {
-                pw.println(convertToCSV(header));
+                pw.println(convertToCSV(chart.getHeader()));
 
-                Stream.of(interpolatedLineCharts)
+                Stream.of(chart.getChart())
                         .map(this::convertToCSV)
                         .forEach(pw::println);
             }
-
+            output.close();
         } catch (IOException e) {
             logger.error("When saving interpolated line charts" +
                     " errors occurred: {}", e.toString());
@@ -67,6 +71,34 @@ public class CSVWriter {
         return Files.exists(path);
     }
 
+    public boolean stackDataToFilesOfPredictiveAndTargetDataFrame(Object[][] predictorData, Object[][] targetData) {
+        boolean appendPredictorData;
+        boolean appendTargetData;
+
+        Path pathDirectory = Paths.get(csvFilesOfPredictiveAndTargetDataFrame.getDirectory());
+
+        try {
+            if (!Files.exists(pathDirectory)) {
+                Files.createDirectories(pathDirectory);
+                logger.info(historyMarker, "Directory {} has been created", pathDirectory.toString());
+            }
+
+            appendPredictorData = appendToFile(csvFilesOfPredictiveAndTargetDataFrame.getFullPathOfPredictorDataFrame(),
+                    csvFilesOfPredictiveAndTargetDataFrame.getHeadersOfPredictiveDataFrame(),
+                    predictorData);
+
+            appendTargetData = appendToFile(csvFilesOfPredictiveAndTargetDataFrame.getFullPathOfTargetDataFrame(),
+                    csvFilesOfPredictiveAndTargetDataFrame.getHeadersOfTargetDataFrame(),
+                    targetData);
+
+        } catch (IOException e) {
+            logger.error("when stacking Series Data " +
+                    " errors occurred: {}", e.toString());
+            return false;
+        }
+
+        return (appendPredictorData && appendTargetData);
+    }
 
     private Path checkDirectoryAndName(CSVFile csvFile) throws IOException {
         
@@ -82,9 +114,7 @@ public class CSVWriter {
             csvFile.setName(csvFile.getName().split("\\.")[0].concat(FILE_FORMAT));
         }
 
-        Path path = Paths.get(csvFile.getFullPath());
-
-        return path;
+        return  Paths.get(csvFile.getFullPath());
     }
 
     private String convertToCSV(Object[] data) {
@@ -100,15 +130,35 @@ public class CSVWriter {
     }
 
     private String escapeSpecialCharacters(String data) {
-        if (data == null) {
-            throw new IllegalArgumentException("Input data cannot be null");
-        }
+//        if (data == null) {
+//            throw new IllegalArgumentException("Input data cannot be null");
+//        }
         String escapedData = data.replaceAll("\\R", " ");
         if (data.contains(",") || data.contains("\"") || data.contains("'")) {
             data = data.replace("\"", "\"\"");
             escapedData = "\"" + data + "\"";
         }
         return escapedData;
+    }
+
+    private boolean appendToFile(String pathStr, String[] header, Object[][] seriesData) throws IOException  {
+
+        Path path = Paths.get(pathStr);
+        long size = Files.exists(path) ? Files.size(path) : 0;
+
+        output = Files.newOutputStream(path, CREATE, APPEND);
+
+        try (PrintWriter pw = new PrintWriter(output)) {
+            if (size == 0) {
+                pw.println(convertToCSV(header));
+            }
+
+            Stream.of(seriesData)
+                    .map(this::convertToCSV)
+                    .forEach(pw::println);
+        }
+        output.close();
+        return (Files.size(path) - size) > 0;
     }
 
 

@@ -15,6 +15,7 @@ public enum SensorSignalType {
     INT64("int64_t, uint64_t", 8);
 
     private final String displayValue;
+
     private final int valueInBytes;
 
 }

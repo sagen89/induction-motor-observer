@@ -32,7 +32,7 @@ public class SensorEntity {
     @Column(columnDefinition = "ENUM('BYTE', 'INT', 'LONG', 'FLOAT', 'DOUBLE', 'INT64' ) not null")
     private SensorSignalType signalType;
 
-    private Integer offset;
+    private Double offset;
 
     private Double scale;
 

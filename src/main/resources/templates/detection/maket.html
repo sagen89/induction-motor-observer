@@ -1,0 +1,329 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>observer</title>
+    <link rel="stylesheet" href="/css/basic.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+    <style>
+
+    html {
+        font-family: sans-serif;
+    }
+
+    header, body {
+        margin: 0;
+    }
+
+    header {
+        background: #add8e6;
+        height: 75px;
+        padding: 0px 10px;
+        text-align: center;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        flex-flow: row nowrap;
+    }
+
+
+    caption {
+        text-align: center;
+        font-weight: bold;
+        font-size: 15px;
+        padding: 10px 10px 10px;
+    }
+
+    .errorMessage {
+        text-align: center;
+        color: #E32636;
+        font-size: large;
+        flex: 50px;
+        align-self: center;
+    }
+
+
+        section {
+            display: flex;
+            flex-flow: row wrap;
+            justify-content: center;
+        }
+
+        article {
+            display: flex;
+            flex-flow: column;
+            align-self: flex-start;
+            padding: 10px;
+            margin: 0px 10px 0px 10px;
+        }
+
+        article:nth-of-type(1) {
+            flex: 1 0.7 240px;
+        }
+
+        article:nth-of-type(2) {
+            flex: 0.7 1 160px;
+        }
+
+        article:nth-of-type(1) div:nth-child(1),
+        article:nth-of-type(1) div:nth-child(2),
+        article:nth-of-type(1) div:nth-child(3),
+        article:nth-of-type(1) div:nth-child(4),
+        article:nth-of-type(2) div:nth-child(1),
+        article:nth-of-type(2) div:nth-child(2) {
+            display: flex;
+            justify-content: center;
+<!--            padding: 0px 0px;-->
+        }
+
+
+        .columnHeader {
+            background-color: rgba(204, 229, 237, 0.3);
+            border-radius: 10px 100px / 120px;
+            margin: 0px 10px 10px;
+        }
+
+        .sizeChart {
+            flex: 1 auto;
+            width: 100%;
+            height: 250px;
+        }
+
+        .button {
+            flex: 1 auto;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            color: white;
+            margin: 5px;
+        }
+
+
+        .eight p {
+            text-align:center;
+            font-weight: bold;
+        }
+
+        .eight p:after,.eight p:before {
+            content: " ";
+            display: block;
+            border-bottom: 6px solid rgba(204, 229, 237, 0.3);
+            border-radius: 100px 10px / 120px;
+            margin: 5px 15% 5px 15%;
+        }
+
+
+    </style>
+</head>
+<body>
+<!--<header>-->
+<!--    <div>-->
+<!--        &lt;!&ndash;        <a href="/index.html">&ndash;&gt;-->
+<!--        &lt;!&ndash;            <img src="/img/observer.png" width="40" height="40px" />&ndash;&gt;-->
+<!--        &lt;!&ndash;        </a>&ndash;&gt;-->
+<!--    </div>-->
+<!--    <div>-->
+<!--        <h1>Detection</h1>-->
+<!--    </div>-->
+<!--    <div></div>-->
+<!--</header>-->
+
+<section>
+    <article>
+        <div class="columnHeader"><p>Измеренные сигналы</p></div>
+        <div class="sizeChart" id="curve_chart_measurement"></div>
+        <div class="columnHeader"><p>Нормализованные сигналы (f=50 Гц)</p></div>
+        <div class="sizeChart" id="curve_chart_norm"></div>
+    </article>
+
+    <article>
+        <div class="columnHeader" style="border-radius: 100px 10px / 120px;"><p>Результаты</p></div>
+        <div class="sizeChart" id="donut_chart" style="height: 330px;"></div>
+        <p style="text-align: center;">Величина межвиткового КЗ:</p>
+        <div style="flex: 1 30px; display: flex; flex-flow: row wrap; align-self: space-around; margin: -10px 15% 0px 15%;">
+            <button class="button" style="background: green;">Нет КЗ</button>
+            <button class="button" style="background: #FFD700;">менее 5% витков</button>
+            <button class="button" style="background: red;">менее 10% витков</button>
+            <button class="button" style="background: #8B0000;">менее 15% витков</button>
+        </div>
+        <div class="eight"><p>КЗ более 15% витков</p></div>
+    </article>
+</section>
+
+<script  th:inline="javascript" async>
+    google.charts.load('current', {'packages':['corechart']});
+    google.charts.setOnLoadCallback(drawCurveMeasurement);
+    google.charts.setOnLoadCallback(drawCurveNorm);
+    google.charts.setOnLoadCallback(drawDonut);
+
+    function drawCurveMeasurement() {
+        var data = google.visualization.arrayToDataTable([
+            ['time, ms', 'ia', 'ic', 'Ia', 'Ic'],
+            [0, 0, 0.47660569, 0.3889087297, 0.3889087297],
+            [2, 0.3231401391, 0.224398472, 0.3889087297, 0.3889087297],
+            [4, 0.5229727033, -0.1134373265, 0.3889087297, 0.3889087297],
+            [5, 0.5499998256, -0.2741144888, 0.3889087297, 0.3889087297],
+            [6, 0.5232432569, -0.4079863898, 0.3889087297, 0.3889087297],
+            [8.35, 0.2731373663, -0.5499977752, 0.3889087297, 0.3889087297],
+            [10, 0.0008759591041, -0.4770422594, 0.3889087297, 0.3889087297],
+            [12, -0.3224308995, -0.2251979233, 0.3889087297, 0.3889087297],
+            [14, -0.5227008231, 0.1125800572, 0.3889087297, 0.3889087297],
+            [15, -0.5499984305, 0.2733547258, 0.3889087297, 0.3889087297],
+            [16, -0.5235124833, 0.4073984293, 0.3889087297, 0.3889087297],
+            [18.35, -0.2738973277, 0.5499995691, 0.3889087297, 0.3889087297],
+            [20, -0.001751915986, 0.4774776187, 0.3889087297, 0.3889087297],
+            [22, 0.3217208421, 0.2259968034, 0.3889087297, 0.3889087297],
+            [24, 0.522427617, -0.1117225023, 0.3889087297, 0.3889087297],
+            [25, 0.5499956403, -0.2725942694, 0.3889087297, 0.3889087297],
+            [26, 0.5237803819, -0.4068094354, 0.3889087297, 0.3889087297],
+            [28.35, 0.2746565944, -0.549999968, 0.3889087297, 0.3889087297],
+            [30, 0.002627868425, -0.4779117669, 0.3889087297, 0.3889087297],
+            [32, -0.3210099686, -0.2267951103, 0.3889087297, 0.3889087297],
+            [34, -0.5221530858, 0.1108646641, 0.3889087297, 0.3889087297],
+            [35, -0.549991455, 0.2718331216, 0.3889087297, 0.3889087297],
+            [36, -0.5240469518, 0.4062194096, 0.3889087297, 0.3889087297],
+            [38.35, -0.2754151644, 0.5499989718, 0.3889087297, 0.3889087297],
+            [40, -0.003503814197, 0.4783447029, 0.3889087297, 0.3889087297],
+            [42, 0.3202982808, 0.2275928418, 0.3889087297, 0.3889087297],
+            [44, 0.5218772302, -0.1100065446, 0.3889087297, 0.3889087297],
+            [45, 0.5499858747, -0.2710712843, 0.3889087297, 0.3889087297],
+            [46, 0.5243121924, -0.4056283534, 0.3889087297, 0.3889087297],
+            [48.35, 0.2761730358, -0.5499965805, 0.3889087297, 0.3889087297],
+            [50, 0.004379751082, -0.4787764255, 0.3889087297, 0.3889087297],
+            [52, -0.3195857806, -0.2283899961, 0.3889087297, 0.3889087297],
+            [54, -0.5216000507, 0.109148146, 0.3889087297, 0.3889087297],
+            [55, -0.5499788992, 0.2703087594, 0.3889087297, 0.3889087297],
+            [56, -0.5245761031, 0.4050362683, 0.3889087297, 0.3889087297],
+            [58.35, -0.2769302067, 0.5499927941, 0.3889087297, 0.3889087297],
+            [60, -0.005255676858, 0.4792069337, 0.3889087297, 0.3889087297],
+            [62, 0.3188724697, 0.229186571, 0.3889087297, 0.3889087297],
+            [64, 0.5213215482, -0.1082894707, 0.3889087297, 0.3889087297],
+            [65, 0.5499705288, -0.2695455488, 0.3889087297, 0.3889087297],
+            [66, 0.5248386832, -0.4044431559, 0.3889087297, 0.3889087297],
+            [68.35, 0.2776866751, -0.5499876126, 0.3889087297, 0.3889087297],
+            [70, 0.006131589302, -0.4796362263, 0.3889087297, 0.3889087297],
+            [72, -0.31815835, -0.2299825646, 0.3889087297, 0.3889087297],
+            [74, -0.5210417234, 0.1074305206, 0.3889087297, 0.3889087297],
+            [75, -0.5499607633, 0.2687816545, 0.3889087297, 0.3889087297],
+            [76, -0.525099932, 0.4038490175, 0.3889087297, 0.3889087297],
+            [78.35, -0.2784424392, 0.5499810361, 0.3889087297, 0.3889087297],
+            [80, -0.007007486194, 0.4800643023, 0.3889087297, 0.3889087297],
+            [82, 0.3174434233, 0.2307779749, 0.3889087297, 0.3889087297],
+            [84, 0.5207605769, -0.106571298, 0.3889087297, 0.3889087297],
+            [85, 0.5499496028, -0.2680170785, 0.3889087297, 0.3889087297],
+            [86, 0.5253598489, -0.4032538547, 0.3889087297, 0.3889087297],
+            [88.35, 0.279197497, -0.5499730645, 0.3889087297, 0.3889087297],
+            [90, 0.00788336531, -0.4804911607, 0.3889087297, 0.3889087297],
+            [92, -0.3167276913, -0.2315727998, 0.3889087297, 0.3889087297],
+            [94, -0.5204781094, 0.1057118051, 0.3889087297, 0.3889087297],
+            [95, -0.5499370473, 0.2672518226, 0.3889087297, 0.3889087297],
+            [96, -0.5256184332, 0.4026576691, 0.3889087297, 0.3889087297],
+            [98.35, -0.2799518465, 0.5499636978, 0.3889087297, 0.3889087297],
+            [100, -0.00875922443, 0.4809168002, 0.3889087297, 0.3889087297]
+        ]);
+
+        var options = {
+<!--            title: 'Измерения',-->
+<!--            titleTextStyle: {fontSize: 16},-->
+            curveType: 'function',
+            chartArea: {left:50,top:10,width:'80%',height:'80%'},
+            hAxis: {title: 'time, ms', titleTextStyle: {fontSize: 14}},
+            vAxis: {title: 'current, A', titleTextStyle: {fontSize: 14}},
+              legend: {position: 'in', textStyle: {fontSize: 12}}
+        };
+
+        var chart = new google.visualization.LineChart(document.getElementById('curve_chart_measurement'));
+        chart.draw(data, options);
+    }
+
+    function drawCurveNorm() {
+        var data = google.visualization.arrayToDataTable([
+            ['time, ms', 'i\'a', 'i\'c'],
+            [0, 0, 0.8665558001],
+            [2, 0.5875275257, 0.4079972218],
+            [4, 0.9508594605, -0.2062496846],
+            [5, 0.9999996829, -0.4983899796],
+            [6, 0.9513513762, -0.7417934361],
+            [8.35, 0.4966133933, -0.9999959548],
+            [10, 0.001592652916, -0.8673495626],
+            [12, -0.5862379992, -0.4094507697],
+            [14, -0.9503651329, 0.2046910131],
+            [15, -0.9999971464, 0.4970085923],
+            [16, -0.9518408788, 0.7407244169],
+            [18.35, -0.4979951413, 0.9999992166],
+            [20, -0.003185301793, 0.868141125],
+            [22, 0.5849469856, 0.4109032789],
+            [24, 0.9498683946, -0.2031318224],
+            [25, 0.9999920733, -0.4956259444],
+            [26, 0.952327967, -0.7396535189],
+            [28.35, 0.4993756262, -0.9999999419],
+            [30, 0.00477794259, -0.8689304854],
+            [32, -0.5836544883, -0.4123547459],
+            [34, -0.949369247, 0.2015721165],
+            [35, -0.9999844637, 0.4942420393],
+            [36, -0.9528126396, 0.7385807447],
+            [38.35, -0.5007548444, 0.9999981306],
+            [40, -0.006370571268, 0.8697176416]
+        ]);
+
+        var options = {
+<!--            title: 'Нормализованные кривые токов',-->
+<!--            titleTextStyle: {fontSize: 16},-->
+            curveType: 'function',
+            chartArea: {left:50,top:10,width:'80%',height:'80%'},
+            hAxis: {title: 'time, ms', titleTextStyle: {fontSize: 14}},
+            vAxis: {title: 'current, p.u', titleTextStyle: {fontSize: 14}, ticks: [-1.5, -1.0, -0.5, 0, 0.5, 1.0, 1.5] },
+              legend: {position: 'in', textStyle: {fontSize: 14}}
+        };
+
+        var chart = new google.visualization.LineChart(document.getElementById('curve_chart_norm'));
+        chart.draw(data, options);
+    }
+
+
+      function drawDonut() {
+        var data = google.visualization.arrayToDataTable([
+          ['lab', 'val'],
+          ['нет', 1],
+          ['5%', 80],
+          ['10%', 15],
+          ['15%', 4]
+        ]);
+
+        var options = {
+          chartArea: {left:20,top:00,width:'100%',height:'100%'},
+          legend: 'none',
+<!--          legend: {position: 'right', textStyle: {fontSize: 20}},-->
+          pieHole: 0.3,
+          pieSliceText: 'value',
+          pieSliceTextStyle: {fontSize: 16},
+          sliceVisibilityThreshold: 0,
+          reverseCategories: true,
+          tooltip: {text: 'value'},
+          slices: {3: {color: 'green'}, 2: {color: '#FFD700'}, 1: {color: 'red'}, 0: {color: '#8B0000'}}
+        };
+
+        var chart = new google.visualization.PieChart(document.getElementById('donut_chart'));
+        chart.draw(data, options);
+      }
+
+<!--      var options = {-->
+<!--          title: 'Величина межвиткового КЗ:',-->
+<!--          titleTextStyle: {fontSize: 20},-->
+<!--          chartArea: {left:0,top:40,width:'100%',height:'0%'},-->
+<!--          legend: {position: 'right', textStyle: {fontSize: 20}},-->
+<!--          sliceVisibilityThreshold: 0,-->
+<!--          slices: {0: {color: 'green'}, 1: {color: '#FFD700'}, 2: {color: 'red'}, 3: {color: '#8B0000'}}-->
+<!--        };-->
+
+
+
+
+</script>
+
+</body>
+</html>

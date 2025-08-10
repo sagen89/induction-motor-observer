@@ -7,6 +7,7 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
 import org.apache.logging.log4j.MarkerManager;
 import org.observer.dto.scanning.CSVFile;
+import org.observer.dto.predict.TargetSeriesData;
 import org.observer.dto.scanning.ScanTime;
 import org.observer.services.ScanningService;
 import org.springframework.stereotype.Controller;
@@ -33,23 +34,20 @@ public class ScanningController {
     public String scanning(Model model,
                          @RequestParam(value = "id",  required = false) Integer idOfMonitoringSystemEntity) {
 
-        logger.info(historyMarker,"GET /scanning/index.html return index.html?&id="
-                .concat(String.valueOf(idOfMonitoringSystemEntity)));
+        logger.info(historyMarker,"GET /scanning/index.html?id=" + idOfMonitoringSystemEntity);
 
         if (idOfMonitoringSystemEntity != null) {
-            scanningService.initializeMonitoringSystemEntity(idOfMonitoringSystemEntity);
-        }
-
-        if (!scanningService.isInitialized()) {
-            return "redirect:/index.html";
+            if (!scanningService.initializeScanningService(idOfMonitoringSystemEntity)) {
+                return "redirect:/index.html";
+            }
         }
 
         attributeInit(model);
         return "/scanning/index.html";
     }
 
-    @PostMapping("/startScanning")
-    public String startScanning(@Valid ScanTime scanTime
+    @PostMapping("/executeScanning")
+    public String executeScanning(@Valid ScanTime scanTime
             , BindingResult bindingResult, Model model) {
 
         logger.info(historyMarker,"Post /scanning/startScanning. {}", scanTime);
@@ -60,7 +58,7 @@ public class ScanningController {
             return "/scanning/index.html";
         }
 
-        scanningService.startScanning(scanTime.getScanTime());
+        scanningService.executeScanning(scanTime);
 
         return "redirect:/scanning/index.html";
     }
@@ -88,7 +86,6 @@ public class ScanningController {
         model.addAttribute("response", scanningService.getScanningResponse());
         model.addAttribute("scanTime", new ScanTime());
         model.addAttribute("csvFile", scanningService.getCSVFile());
-
     }
 
     private void attributeInit(Model model, Object object) {
@@ -99,8 +96,11 @@ public class ScanningController {
         }
 
         if (!object.getClass().equals(CSVFile.class)) {
-
             model.addAttribute("csvFile", scanningService.getCSVFile());
+        }
+
+        if (!object.getClass().equals(TargetSeriesData.class)) {
+            model.addAttribute("frequencyAndLevelOfLoad", new TargetSeriesData());
         }
 
     }

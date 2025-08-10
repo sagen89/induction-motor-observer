@@ -26,7 +26,8 @@
       }
 
       article:nth-of-type(2) div:nth-child(2),
-      article:nth-of-type(2) div:nth-child(3){
+      article:nth-of-type(2) div:nth-child(3),
+      article:nth-of-type(2) div:nth-child(4){
         flex: 1 10x;
         flex-flow: row wrap;
         display: flex;
@@ -91,9 +92,27 @@
             </form>
         </div>
         <div>
-            <form method="post" th:action="@{/reception/detection}" th:object="${numberOfEntityInTable}">
+            <form method="post" th:action="@{/reception/measuring}" th:object="${numberOfEntityInTable}">
                 <div class="error" th:if="${#fields.hasErrors('*{number}')}" th:errors="*{number}"></div>
                 <input class="block" type="text"  placeholder="№" th:field="*{number}">
+                <input class="block" type="submit" value="measuring">
+            </form>
+        </div>
+        <div>
+            <form method="post" th:action="@{/reception/predict}" th:object="${baseUrlForPredict}">
+                <div class="error" th:if="${#fields.hasErrors('*{numberOfEntityInTable}')}" th:errors="*{numberOfEntityInTable}"></div>
+                <input class="block" type="text"  placeholder="№" th:field="*{numberOfEntityInTable}">
+                <div class="error" th:if="${#fields.hasErrors('*{baseUrl}')}" th:errors="*{baseUrl}"></div>
+                <input class="block" type="text"  placeholder="url" th:field="*{baseUrl}">
+                <input class="block" type="submit" value="predict">
+            </form>
+        </div>
+        <div>
+            <form method="post" th:action="@{/reception/detection}" th:object="${baseUrlForPredict}">
+                <div class="error" th:if="${#fields.hasErrors('*{numberOfEntityInTable}')}" th:errors="*{numberOfEntityInTable}"></div>
+                <input class="block" type="text"  placeholder="№" th:field="*{numberOfEntityInTable}">
+                <div class="error" th:if="${#fields.hasErrors('*{baseUrl}')}" th:errors="*{baseUrl}"></div>
+                <input class="block" type="text"  placeholder="url" th:field="*{baseUrl}">
                 <input class="block" type="submit" value="detection">
             </form>
         </div>

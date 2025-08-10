@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>observer</title>
+    <link rel="stylesheet" href="/css/basic.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+    <style>
+
+    html {
+        font-family: sans-serif;
+    }
+
+    header, body {
+        margin: 0;
+    }
+
+    header {
+        background: #add8e6;
+        height: 75px;
+        padding: 0px 10px;
+        text-align: center;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        flex-flow: row nowrap;
+    }
+
+
+    caption {
+        text-align: center;
+        font-weight: bold;
+        font-size: 15px;
+        padding: 10px 10px 10px;
+    }
+
+    .errorMessage {
+        text-align: center;
+        color: #E32636;
+        font-size: large;
+        flex: 50px;
+        align-self: center;
+    }
+
+
+        section {
+            display: flex;
+            flex-flow: row wrap;
+            justify-content: center;
+        }
+
+        article {
+            display: flex;
+            flex-flow: column;
+            align-self: flex-start;
+            padding: 10px;
+            margin: 0px 10px 0px 10px;
+        }
+
+        article:nth-of-type(1) {
+            flex: 1 0.7 240px;
+        }
+
+        article:nth-of-type(2) {
+            flex: 0.7 1 160px;
+        }
+
+        article:nth-of-type(1) div:nth-child(1),
+        article:nth-of-type(1) div:nth-child(2),
+        article:nth-of-type(1) div:nth-child(3),
+        article:nth-of-type(1) div:nth-child(4),
+        article:nth-of-type(2) div:nth-child(1),
+        article:nth-of-type(2) div:nth-child(2) {
+            display: flex;
+            justify-content: center;
+<!--            padding: 0px 0px;-->
+        }
+
+
+        .columnHeader {
+            background-color: rgba(204, 229, 237, 0.3);
+            border-radius: 10px 100px / 120px;
+            margin: 0px 10px 10px;
+        }
+
+        .sizeChart {
+            flex: 1 auto;
+            width: 100%;
+            height: 250px;
+        }
+
+        .button {
+            flex: 1 auto;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            color: white;
+            margin: 5px;
+        }
+
+
+        .eight p {
+            text-align:center;
+            font-weight: bold;
+        }
+
+        .eight p:after,.eight p:before {
+            content: " ";
+            display: block;
+            border-bottom: 6px solid rgba(204, 229, 237, 0.3);
+            border-radius: 100px 10px / 120px;
+            margin: 5px 15% 5px 15%;
+        }
+
+
+    </style>
+</head>
+<body>
+<!--<header>-->
+<!--    <div>-->
+<!--        &lt;!&ndash;        <a href="/index.html">&ndash;&gt;-->
+<!--        &lt;!&ndash;            <img src="/img/observer.png" width="40" height="40px" />&ndash;&gt;-->
+<!--        &lt;!&ndash;        </a>&ndash;&gt;-->
+<!--    </div>-->
+<!--    <div>-->
+<!--        <h1>Detection</h1>-->
+<!--    </div>-->
+<!--    <div></div>-->
+<!--</header>-->
+
+<section>
+    <article>
+        <div class="columnHeader"><p>Transmitter signals</p></div>
+        <div class="sizeChart" id="curve_chart_signals"></div>
+        <div class="columnHeader"><p>Осцилограммы напряжения и тока фазы АД</p></div>
+        <div class="sizeChart" id="curve_chart_measurement"></div>
+    </article>
+
+    <article>
+        <div class="columnHeader" style="border-radius: 100px 10px / 120px;"><p>Результаты</p></div>
+        <div class="sizeChart" id="donut_chart" style="height: 330px;"></div>
+        <p style="text-align: center;">Величина межвиткового КЗ:</p>
+        <div style="flex: 1 30px; display: flex; flex-flow: row wrap; align-self: space-around; margin: -10px 15% 0px 15%;">
+            <button class="button" style="background: green;">Нет КЗ</button>
+            <button class="button" style="background: #FFD700;">менее 5% витков</button>
+            <button class="button" style="background: red;">менее 10% витков</button>
+            <button class="button" style="background: #8B0000;">менее 15% витков</button>
+        </div>
+        <div class="eight"><p>КЗ более 15% витков</p></div>
+    </article>
+</section>
+
+<script  th:inline="javascript" async>
+    google.charts.load('current', {'packages':['line', 'corechart']});
+    google.charts.setOnLoadCallback(drawCurveSignals);
+    google.charts.setOnLoadCallback(drawCurveMeasurement);
+    google.charts.setOnLoadCallback(drawDonut);
+
+    function drawCurveSignals() {
+        var data = google.visualization.arrayToDataTable([
+            ['time, ms', 'Vb', 'Ub'],
+            [0,	2,	1.515192247],
+            [0.5,	2.156434465,	1.554481424],
+            [1,	2.309016994,	1.617052407],
+            [1.5,	2.4539905,	1.70136449],
+            [2,	2.587785252,	1.80534163],
+            [2.5,	2.707106781,	1.926423564],
+            [3,	2.809016994,	2.061628853],
+            [3.5,	2.891006524,	2.207628295],
+            [4,	2.951056516,	2.360826899],
+            [4.5,	2.987688341,	2.517452406],
+            [5,	3,	2.673648178],
+            [5.5,	2.987688341,	2.825568154],
+            [6,	2.951056516,	2.969471563],
+            [6.5,	2.891006524,	3.101815023],
+            [7,	2.809016994,	3.2193398],
+            [7.5,	2.707106781,	3.319152044],
+            [8,	2.587785252,	3.398794046],
+            [8.5,	2.4539905,	3.456304756],
+            [9,	2.309016994,	3.490268069],
+            [9.5,	2.156434465,	3.499847695],
+            [10,	2,	3.484807753],
+            [10.5,	1.843565535,	3.445518576],
+            [11,	1.690983006,	3.382947593],
+            [11.5,	1.5460095,	3.29863551],
+            [12,	1.412214748,	3.19465837],
+            [12.5,	1.292893219,	3.073576436],
+            [13,	1.190983006,	2.938371147],
+            [13.5,	1.108993476,	2.792371705],
+            [14,	1.048943484,	2.639173101],
+            [14.5,	1.012311659,	2.482547594],
+            [15,	1,	2.326351822],
+            [15.5,	1.012311659,	2.174431846],
+            [16,	1.048943484,	2.030528437],
+            [16.5,	1.108993476,	1.898184977],
+            [17,	1.190983006,	1.7806602],
+            [17.5,	1.292893219,	1.680847956],
+            [18,	1.412214748,	1.601205954],
+            [18.5,	1.5460095,	1.543695244],
+            [19,	1.690983006,	1.509731931],
+            [19.5,	1.843565535,	1.500152305],
+            [20,	2,	1.515192247]
+        ]);
+
+        var options = {
+            curveType: 'function',
+            chartArea: {left:50,top:10,width:'80%',height:'80%'},
+            hAxis: {title: 'time, ms', titleTextStyle: {fontSize: 14}},
+            vAxis: {title: 'current, A', titleTextStyle: {fontSize: 14}},
+              legend: {position: 'in', textStyle: {fontSize: 12}}
+        };
+
+        var chart = new google.visualization.LineChart(document.getElementById('curve_chart_signals'));
+        chart.draw(data, options);
+    }
+
+    function drawCurveMeasurement() {
+        var data = google.visualization.arrayToDataTable([
+            ['time, ms', 'Voltage', 'Current'],
+            [0,	2,	1.515192247],
+            [0.5,	2.156434465,	1.554481424],
+            [1,	2.309016994,	1.617052407],
+            [1.5,	2.4539905,	1.70136449],
+            [2,	2.587785252,	1.80534163],
+            [2.5,	2.707106781,	1.926423564],
+            [3,	2.809016994,	2.061628853],
+            [3.5,	2.891006524,	2.207628295],
+            [4,	2.951056516,	2.360826899],
+            [4.5,	2.987688341,	2.517452406],
+            [5,	3,	2.673648178],
+            [5.5,	2.987688341,	2.825568154],
+            [6,	2.951056516,	2.969471563],
+            [6.5,	2.891006524,	3.101815023],
+            [7,	2.809016994,	3.2193398],
+            [7.5,	2.707106781,	3.319152044],
+            [8,	2.587785252,	3.398794046],
+            [8.5,	2.4539905,	3.456304756],
+            [9,	2.309016994,	3.490268069],
+            [9.5,	2.156434465,	3.499847695],
+            [10,	2,	3.484807753],
+            [10.5,	1.843565535,	3.445518576],
+            [11,	1.690983006,	3.382947593],
+            [11.5,	1.5460095,	3.29863551],
+            [12,	1.412214748,	3.19465837],
+            [12.5,	1.292893219,	3.073576436],
+            [13,	1.190983006,	2.938371147],
+            [13.5,	1.108993476,	2.792371705],
+            [14,	1.048943484,	2.639173101],
+            [14.5,	1.012311659,	2.482547594],
+            [15,	1,	2.326351822],
+            [15.5,	1.012311659,	2.174431846],
+            [16,	1.048943484,	2.030528437],
+            [16.5,	1.108993476,	1.898184977],
+            [17,	1.190983006,	1.7806602],
+            [17.5,	1.292893219,	1.680847956],
+            [18,	1.412214748,	1.601205954],
+            [18.5,	1.5460095,	1.543695244],
+            [19,	1.690983006,	1.509731931],
+            [19.5,	1.843565535,	1.500152305],
+            [20,	2,	1.515192247]
+        ]);
+
+        var materialOptions = {
+
+            series: {
+<!--              0: {axis: 'Voltage', color: 'black', showR2: false},-->
+              0: {axis: 'Voltage'},
+              1: {axis: 'Current'},
+              0: {color: 'black', visibleInLegend: false},
+              1: {color: 'red', visibleInLegend: false}
+            },
+            axes: {
+              y: {
+                Voltage: {label: 'Voltage, V'},
+                Current: {label: 'Current, A'}
+              }
+            }
+        }
+
+        var options = {
+            curveType: 'function',
+            chartArea: {left:50,top:10,width:'80%',height:'80%'},
+            hAxis: {title: 'time, ms', titleTextStyle: {fontSize: 14}},
+            vAxis: {title: 'current, p.u', titleTextStyle: {fontSize: 14}, ticks: [-1.5, -1.0, -0.5, 0, 0.5, 1.0, 1.5] },
+            legend: {position: 'in', textStyle: {fontSize: 14}}
+        };
+
+        var materialChart = new google.charts.Line(document.getElementById('curve_chart_measurement'));
+        materialChart.draw(data, materialOptions);
+    }
+
+
+      function drawDonut() {
+        var data = google.visualization.arrayToDataTable([
+          ['lab', 'val'],
+          ['нет', 1],
+          ['5%', 80],
+          ['10%', 15],
+          ['15%', 4]
+        ]);
+
+        var options = {
+          chartArea: {left:20,top:00,width:'100%',height:'100%'},
+          legend: 'none',
+<!--          legend: {position: 'right', textStyle: {fontSize: 20}},-->
+          pieHole: 0.3,
+          pieSliceText: 'value',
+          pieSliceTextStyle: {fontSize: 16},
+          sliceVisibilityThreshold: 0,
+          reverseCategories: true,
+          tooltip: {text: 'value'},
+          slices: {3: {color: 'green'}, 2: {color: '#FFD700'}, 1: {color: 'red'}, 0: {color: '#8B0000'}}
+        };
+
+        var chart = new google.visualization.PieChart(document.getElementById('donut_chart'));
+        chart.draw(data, options);
+      }
+
+<!--      var options = {-->
+<!--          title: 'Величина межвиткового КЗ:',-->
+<!--          titleTextStyle: {fontSize: 20},-->
+<!--          chartArea: {left:0,top:40,width:'100%',height:'0%'},-->
+<!--          legend: {position: 'right', textStyle: {fontSize: 20}},-->
+<!--          sliceVisibilityThreshold: 0,-->
+<!--          slices: {0: {color: 'green'}, 1: {color: '#FFD700'}, 2: {color: 'red'}, 3: {color: '#8B0000'}}-->
+<!--        };-->
+
+
+
+
+</script>
+
+</body>
+</html>

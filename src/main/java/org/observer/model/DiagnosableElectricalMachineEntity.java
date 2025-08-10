@@ -17,9 +17,10 @@ public class DiagnosableElectricalMachineEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
-    @Enumerated(EnumType.STRING)
+
 
     @NotNull
+    @Enumerated(EnumType.STRING)
     @Column(columnDefinition = "ENUM('INDUCTION', 'SYNCHRONOUS', 'BRUSHED', 'BRUSHLESS') not null")
     private ElectricMachineType type;
 
@@ -27,14 +28,14 @@ public class DiagnosableElectricalMachineEntity {
     @Column(columnDefinition = "VARCHAR(255)")
     private String serialNumber;
 
-    @NotNull(message = "power value cannot be null")
-    private double power;
+//    @NotNull(message = "power value cannot be null")
+    private Double power;
 
-    @Size(min = 1, message = "current values cannot be zero")
+//    @Size(min = 1, message = "current values cannot be zero")
     @Column(columnDefinition = "VARCHAR(255)")
     private String currents;
 
-    @Size(min = 1, message = "RPM values cannot be zero")
+//    @Size(min = 1, message = "RPM values cannot be zero")
     @Column(columnDefinition = "VARCHAR(255)")
     private String RPM;
 

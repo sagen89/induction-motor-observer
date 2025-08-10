@@ -17,12 +17,17 @@ public class ObserverEntity {
 
     @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(columnDefinition = "ENUM('VOLTAGE_REFERENCE', 'I_A', 'I_B', 'I_C') not null")
+    @Column(columnDefinition = "ENUM('VOLTAGE_REFERENCE', 'I_A', 'I_B', 'I_C', 'U_B') not null")
     private MeasuringVariableType measuringVariableType;
 
     @Size(min = 1, max = 6, message = "name of pins cannot contain less than one character")
     @Column(columnDefinition = "VARCHAR(255)")
     private String arduinoPins;
+
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "ENUM('ANALOG', 'DIGITAL') not null")
+    private ArduinoPinsType arduinoPinsType;
 
     @ManyToOne
     @JoinColumn(name = "monitoring_system_id")
